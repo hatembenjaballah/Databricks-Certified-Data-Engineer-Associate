@@ -1,0 +1,72 @@
+# Upgrade Databricks SDK to the latest version and restart Python to see updated packages
+%pip install --upgrade databricks-sdk==0.70.0
+%restart_python
+
+from databricks.sdk.service.jobs import JobSettings as Job
+
+
+Analyse_des_ventes_d_une_entreprise_e_commerce = Job.from_dict(
+    {
+        "name": "Analyse des ventes d’une entreprise e-commerce",
+        "tasks": [
+            {
+                "task_key": "Generation_de_donnees_fictives",
+                "notebook_task": {
+                    "notebook_path": "/Workspace/Users/hatem.benjaballah@keyrus.com/Databricks-Certified-Data-Engineer-Associate/Contexte : Analyse des ventes d’une entreprise e-commerce/Génération de données fictives",
+                    "source": "WORKSPACE",
+                },
+            },
+            {
+                "task_key": "Donnees_brutes",
+                "depends_on": [
+                    {
+                        "task_key": "Generation_de_donnees_fictives",
+                    },
+                ],
+                "notebook_task": {
+                    "notebook_path": "/Workspace/Users/hatem.benjaballah@keyrus.com/Databricks-Certified-Data-Engineer-Associate/Contexte : Analyse des ventes d’une entreprise e-commerce/Bronze – données brutes",
+                    "source": "WORKSPACE",
+                },
+            },
+            {
+                "task_key": "Nettoyage_Typage_Deduplication",
+                "depends_on": [
+                    {
+                        "task_key": "Donnees_brutes",
+                    },
+                ],
+                "notebook_task": {
+                    "notebook_path": "/Workspace/Users/hatem.benjaballah@keyrus.com/Databricks-Certified-Data-Engineer-Associate/Contexte : Analyse des ventes d’une entreprise e-commerce/Silver – nettoyage, typage, déduplication",
+                    "source": "WORKSPACE",
+                },
+            },
+            {
+                "task_key": "Agregations_Business",
+                "depends_on": [
+                    {
+                        "task_key": "Nettoyage_Typage_Deduplication",
+                    },
+                ],
+                "notebook_task": {
+                    "notebook_path": "/Workspace/Users/hatem.benjaballah@keyrus.com/Databricks-Certified-Data-Engineer-Associate/Contexte : Analyse des ventes d’une entreprise e-commerce/Gold – agrégations business",
+                    "source": "WORKSPACE",
+                },
+            },
+        ],
+        "git_source": {
+            "git_url": "https://github.com/hatembenjaballah/Databricks-Certified-Data-Engineer-Associate.git",
+            "git_provider": "gitHub",
+            "git_branch": "main",
+        },
+        "queue": {
+            "enabled": True,
+        },
+        "performance_target": "PERFORMANCE_OPTIMIZED",
+    }
+)
+
+from databricks.sdk import WorkspaceClient
+
+w = WorkspaceClient()
+w.jobs.reset(new_settings=Analyse_des_ventes_d_une_entreprise_e_commerce, job_id=715142354117132)
+# or create a new job using: w.jobs.create(**Analyse_des_ventes_d_une_entreprise_e_commerce.as_shallow_dict())
